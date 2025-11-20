@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6e61d9922fb026628e65d2262da2695, type: 3}
+  m_Name: Sword
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  characterName: Sword
+  characterPrefab: {fileID: 1884294006817041500, guid: ee94c57aa23b9e338aadfdc7ba3de5ea, type: 3}
+  baseHealth: 100
+  baseRotationSpeed: 150
+  baseDamage: 1
+  baseMovementSpeed: 10
+  characterIcon: {fileID: -3753825769889500098, guid: d9220f6e928110c2d9376f8128e8aa1f, type: 3}
+  characterColor: {r: 1, g: 1, b: 1, a: 1}
+  uniqueStats:
+  - statName: damageIncrease
+    statValue: 1
+    statDescription: damage increases on every hit
