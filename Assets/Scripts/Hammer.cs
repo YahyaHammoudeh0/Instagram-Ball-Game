@@ -6,6 +6,7 @@ public class Hammer : Weapon
     [SerializeField] private float mass = 5f; // Mass of the hammer
     [SerializeField] private float velocityMultiplier = 0.1f; // Multiplier for damage calculation
     [SerializeField] private float minDamageThreshold = 10f; // Minimum velocity to deal damage
+    [SerializeField] private Collider2D hammerHeadCollider; // Reference to the hammer head collider
 
     [Header("Display")]
     [SerializeField] private bool showDebugInfo = true;
@@ -18,6 +19,21 @@ public class Hammer : Weapon
     {
         rb = GetComponent<Rigidbody2D>();
         lastPosition = transform.position;
+
+        // If hammer head collider is not set, try to find it
+        if (hammerHeadCollider == null)
+        {
+            // Try to find a child object named "HammerHead" or use the first collider
+            Transform hammerHead = transform.Find("HammerHead");
+            if (hammerHead != null)
+            {
+                hammerHeadCollider = hammerHead.GetComponent<Collider2D>();
+            }
+            else
+            {
+                hammerHeadCollider = GetComponent<Collider2D>();
+            }
+        }
     }
 
     void Update()
@@ -35,6 +51,26 @@ public class Hammer : Weapon
         }
     }
 
+    protected override void ProcessHit(Collider2D other)
+    {
+        // Check if the hit came from the hammer head
+        bool isHammerHeadHit = (other == hammerHeadCollider) || (hammerHeadCollider == null);
+
+        if (!isHammerHeadHit)
+        {
+            var otherWeapon = other.GetComponentInParent<Weapon>();
+            if (otherWeapon != null)
+            {
+                if (Time.time - lastHitTime < hitCooldown) return;
+                lastHitTime = Time.time;
+                OnHitWeapon(otherWeapon, other);
+            }
+            return;
+        }
+
+        // Process hit normally if it's from the hammer head
+        base.ProcessHit(other);
+    }
 
     protected override void OnHitCircle(CircleRotator rotator, Collider2D collider)
     {
@@ -70,11 +106,10 @@ public class Hammer : Weapon
         // Apply powerful knockback based on velocity
         ApplyBounce(rotator, currentVelocity * 0.1f);
 
-        // Reset speed after successful hit
+        // Speed boost to attacker on successful hit
         if (owningRotator != null)
         {
-            owningRotator.ResetSpeed();
-            Debug.Log($"Hammer speed reset after hit");
+            owningRotator.IncreaseSpeed(speedBoostAmount);
         }
     }
 
@@ -82,11 +117,12 @@ public class Hammer : Weapon
     {
         Debug.Log($"Hammer clashed with {other.gameObject.name}!");
 
-        // Reverse direction on weapon clash
+        // Weapon clash - both weapons bounce back
         if (owningRotator != null)
         {
-            owningRotator.ReverseDirection();
-            Debug.Log($"Hammer reversed direction on weapon clash!");
+            // Slight slowdown on weapon clash
+            float currentSpeed = owningRotator.GetCurrentRotationSpeed();
+            owningRotator.SetCurrentRotationSpeed(currentSpeed * 0.9f);
         }
 
         // Call base to handle standard weapon clash behavior
